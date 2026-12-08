@@ -42,6 +42,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 .ck input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
 .ck:has(input:checked){background:var(--accBg);border-color:var(--acc);color:var(--acc)}
 .hint{font-size:13px;color:var(--mut);font-weight:500}
+.hint.warn{color:#c0392b;font-weight:700}
+.warnbox{background:light-dark(#fff1e0,#2b1f10);color:light-dark(#8a4b00,#f5c27a)}
 .pbox{position:relative}
 .pbox textarea{font:14.5px/1.6 "JetBrains Mono",ui-monospace,monospace;min-height:150px;resize:vertical;padding:14px 14px 14px;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -124,7 +126,8 @@ footer{margin-top:40px;color:var(--mut);font-size:14px;border-top:1px solid var(
 {
 const S={
  renk:["yumuşak pastel renkler","bej ve sıcak kahve tonları","mavi ve beyaz, ferah","yeşil tonları, doğal","koyu tema, gece kullanımına uygun"],
- tur:["Quiz (çoktan seçmeli)","Eşleştirme","Hafıza kartları","Doğru / Yanlış"]
+ tur:["Quiz (çoktan seçmeli)","Eşleştirme","Hafıza kartları","Doğru / Yanlış"],
+ sayi:["5","8","10","12","15"]
 };
 const B1=[
  {t:"Temel panel",f:[["okul","Okulunuzun adı","",""],["brans","Branşınız","","Örn. Müzik"],["renk","Renkler","sel:renk","Kutudan da yazabilirsiniz"]],
@@ -150,8 +153,9 @@ Sekmeler: En altta Bugün, Hafta (haftalık programın tamamı tablo hâlinde) v
   x:"Nöbet günü uyarı kartı, \"Bülten yükle\" düğmesi ve en altta üç sekme. Bundan sonra her hafta Claude'a girmeden, bülteni doğrudan panelden yükleyeceksiniz."}
 ];
 const B2=[
- {t:"Soru önerileri",f:[["brans","Branş","","Örn. Müzik"],["sinif","Sınıf seviyesi","","Örn. 6. sınıf"],["konu","Konu / kazanım","","Örn. Ritim kalıpları"],["tur","Oyun türü","sel:tur",""]],
-  p:v=>`Akıllı tahtada sınıfça oynanacak bir eğitsel oyun hazırlayacağız ama oyunu henüz yapma. Önce aşağıdaki bilgilere göre 15 soru önerisi hazırla. Soru sormadan doğrudan listele.
+ {t:"Soru önerileri",f:[["brans","Branş","","Örn. Müzik"],["sinif","Sınıf seviyesi","","Örn. 6. sınıf"],["konu","Konu / kazanım","","Örn. Ritim kalıpları"],["tur","Oyun türü","sel:tur",""],["sayi","Oyundaki soru sayısı","sel:sayi",""]],
+  w:"Bu adımı tek başına gönderin ve soru listesinin gelmesini bekleyin. 7. adımı listeye bakarak ayrı bir mesajla göndereceksiniz.",
+  p:v=>`Akıllı tahtada sınıfça oynanacak bir eğitsel oyun hazırlayacağız ama oyunu henüz yapma. Oyunda ${v.sayi} soru olacak; seçebilmem için önce ${oneri()} soru önerisi hazırla. Soru sormadan doğrudan listele.
 
 Branş: ${v.brans}
 Sınıf seviyesi: ${v.sinif}
@@ -159,18 +163,20 @@ Konu / kazanım: ${v.konu}
 Oyun türü: ${v.tur}
 
 Her soruyu numaralandır, altına doğru cevabını yaz. Sorular sınıf seviyesine uygun, doğru ve birbirinden farklı olsun.`,
-  x:"Bu mesajı hemen gönderin. Claude numaralı 15 soru önerisini doğru cevaplarıyla listeler; listeyi okuyun."},
- {t:"Soruları seçin, oyunu kurun",f:[["secim","Kullanmak istediğiniz soruları işaretleyin","checks","","wide"],["kendi","Kendi sorularınız (isteğe bağlı)","ta","Örn. Hangi ritim kalıbı üç hecelidir? Cevap: Ankara","wide"]],
-  p:v=>`Listeden şu numaralı soruları kullan: ${v.secim}.${/^\[/.test(v.kendi)?"":`
+  x:"Gönderin. Claude numaralı soru önerilerini doğru cevaplarıyla listeler; listeyi okuyun."},
+ {t:"Soruları seçin, oyunu kurun",f:[["secim","Kullanmak istediğiniz soruları işaretleyin","checks","","wide"],["kendi","Kendi sorularınız (isteğe bağlı)","ta","Her soruyu cevabıyla tek satıra yazın. Örn. Hangi ritim kalıbı üç hecelidir? Cevap: Ankara","wide"]],
+  p:v=>{const n=(V.secim||"").split(",").filter(s=>s.trim()).length+(V.kendi||"").split("\n").filter(s=>s.trim()).length;
+  return `Listeden yalnızca şu numaralı soruları kullan: ${v.secim}.${/^\[/.test(v.kendi)?"":`
 Şu soruları da ekle:
 ${v.kendi}`}
+Oyunda toplam ${n||"[soru sayısı]"} soru olsun. Soruları ve cevapları önerdiğin listedeki metinleriyle aynen kullan; değiştirme, başka soru ekleme. Oyunu kurmadan önce seçtiğim soruları numaralarıyla kısaca tekrar yaz.
 
 Bu sorularla oyunu hazırla. Tek sayfalık bir uygulama olsun ve önizlemesini burada görebileyim. Soru sormadan doğrudan oluştur.
 
 Takımlar: Sınıf iki takıma ayrılsın; takım isimleri başta girilsin ve skor sürekli ekranda görünsün.
 Süre ve efektler: Her soruda süre sayacı olsun, istenirse kapatılabilsin. Doğru ve yanlış cevapta kısa ses ve görsel efekt olsun.
 Görünüm: Yazılar ve butonlar akıllı tahtada uzaktan okunacak kadar büyük olsun. Tüm metinler Türkçe olsun. İnternetten ek dosya gerektirmesin.
-Bitiş: Sonunda kazanan takım için kutlama ekranı ve "Tekrar Oyna" butonu olsun.`,
+Bitiş: Sonunda kazanan takım için kutlama ekranı ve "Tekrar Oyna" butonu olsun.`},
   x:"Seçtiğiniz sorularla oynanabilir oyun: takım isimleri, skor, süre sayacı ve kutlama ekranı."}
 ];
 const FIX=["Cevabın yarıda kaldı. Kaldığın yerden devam et.","Sayfa boş görünüyor ya da çalışmıyor. Hatayı bul ve düzelt.","Yazıları ve butonları daha da büyüt.","3. soruyu şununla değiştir: [yeni soru ve doğru cevap]","Renkleri şöyle değiştir: [renkler]"];
@@ -180,13 +186,17 @@ try{V=JSON.parse(localStorage.getItem("atolye-v1")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("atolye-v1",JSON.stringify(V))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=(k,ph)=>(V[k]&&V[k].trim())?V[k].trim():`[${ph}]`;
+if(!V.sayi)V.sayi="10";
+const oneri=()=>{const n=parseInt(V.sayi)||10;return Math.min(20,Math.max(10,n+5))};
+const ckLabels=()=>{const sel=(V.secim||"").split(",").map(s=>s.trim()).filter(Boolean);return Array.from({length:oneri()},(_,i)=>i+1).map(n=>`<label class="ck"><input type="checkbox" value="${n}"${sel.includes(String(n))?" checked":""}><span>${n}</span></label>`).join("")};
+function ckCount(){const el=document.getElementById("ck-count");if(!el)return;const n=(V.secim||"").split(",").filter(s=>s.trim()).length,goal=parseInt(V.sayi)||10;el.textContent=`Seçilen: ${n} soru · Oyundaki soru sayısı: ${goal}`;el.classList.toggle("warn",n>0&&n!==goal)}
 
 function field(id,f){
   const[k,lab,kind,hint,cls]=f,fid=`${id}-${k}`,cur=V[k]||"";
   let ctl;
   if(kind&&kind.startsWith("sel:")){const L=S[kind.slice(4)];if(!cur)V[k]=L[0];ctl=`<select id="${fid}" data-k="${k}">${L.map(o=>`<option${o===V[k]?" selected":""}>${esc(o)}</option>`).join("")}</select>`}
-  else if(kind==="checks"){const sel=(V[k]||"").split(",").map(s=>s.trim()).filter(Boolean);
-    return `<div class="fieldbox ${cls||""}"><span>${esc(lab)}</span><div class="checks" data-ck="${k}">${Array.from({length:15},(_,i)=>i+1).map(n=>`<label class="ck"><input type="checkbox" value="${n}"${sel.includes(String(n))?" checked":""}><span>${n}</span></label>`).join("")}</div><span class="hint">Claude’un listesindeki numaralara göre işaretleyin.</span></div>`}
+  else if(kind==="checks"){
+    return `<div class="fieldbox ${cls||""}"><span>${esc(lab)}</span><div class="checks" data-ck="${k}">${ckLabels()}</div><span class="hint">Claude’un listesindeki numaralara göre işaretleyin.</span><span class="hint" id="ck-count"></span></div>`}
   else if(kind==="ta")ctl=`<textarea class="f" id="${fid}" data-k="${k}" placeholder="${esc(hint)}">${esc(cur)}</textarea>`;
   else ctl=`<input id="${fid}" data-k="${k}" value="${esc(cur)}" placeholder="${esc(hint||lab)}">`;
   return `<label class="${cls||""}">${esc(lab)}${ctl}${kind&&kind.startsWith("sel:")&&hint?`<span class="hint">${esc(hint)}</span>`:""}</label>`;
@@ -197,6 +207,7 @@ function build(host,list,start,pre){
     <div class="top"><div class="num">${start+i}</div><h3>${esc(s.t)}</h3></div>
     ${s.f.length?`<div class="fields">${s.f.map(f=>field(id,f)).join("")}</div>`:""}
     ${s.n?`<div class="attach"><b>Dosya ekleyin.</b> ${esc(s.n)}</div>`:""}
+    ${s.w?`<div class="attach warnbox"><b>Önemli.</b> ${esc(s.w)}</div>`:""}
     <div class="pbox"><div class="bar"><span class="lbl">Claude'a yapıştırılacak metin</span><span><span class="dirty" hidden>Metni elle değiştirdiniz. </span><button class="reset" hidden>Alanlardan yeniden oluştur</button> <button class="copy">Kopyala</button></span></div>
     <textarea id="${id}-p" aria-label="Prompt metni"></textarea></div>
     <div class="expect"><b>✓</b><span>${esc(s.x)}</span></div></div>`}).join("");
@@ -222,12 +233,16 @@ function fitAll(){combine();[...steps.map(st=>st.id+"-p"),"all-a-p"].forEach(id=
 steps.forEach(st=>{
   const el=document.getElementById(st.id),ta=document.getElementById(st.id+"-p");
   fill(st);
-  el.querySelectorAll("[data-k]").forEach(c=>c.addEventListener("input",()=>{V[c.dataset.k]=c.value;save();
+  el.querySelectorAll("[data-k]").forEach(c=>c.addEventListener("input",()=>{V[c.dataset.k]=c.value;
+    if(c.dataset.k==="sayi"){const max=oneri();V.secim=(V.secim||"").split(",").map(s=>s.trim()).filter(s=>s&&+s<=max).join(", ");const box=document.querySelector('[data-ck="secim"]');if(box)box.innerHTML=ckLabels();ckCount()}
+    save();
     document.querySelectorAll(`[data-k="${c.dataset.k}"]`).forEach(o=>{if(o!==c)o.value=c.value});
     steps.forEach(fill);fitAll()}));
   ta.addEventListener("input",()=>{st.dirty=true;el.querySelector(".dirty").hidden=false;el.querySelector(".reset").hidden=false;combine()});
   el.querySelector(".reset").addEventListener("click",()=>{st.dirty=false;el.querySelector(".dirty").hidden=true;el.querySelector(".reset").hidden=true;fill(st);fitAll()});
-  el.querySelector(".copy").addEventListener("click",e=>copy(ta.value,e.currentTarget,ta));
+  el.querySelector(".copy").addEventListener("click",e=>{
+    if(st.id==="g1"&&!(V.secim||"").trim()&&!(V.kendi||"").trim()){const b=e.currentTarget,o=b.textContent;b.textContent="Önce soruları işaretleyin";setTimeout(()=>{b.textContent=o},2200);return}
+    copy(ta.value,e.currentTarget,ta)});
 });
 async function copy(text,btn,src){
   let ok=false;
@@ -239,7 +254,8 @@ async function copy(text,btn,src){
 }
 document.getElementById("fix").innerHTML=FIX.map((f,i)=>`<div class="fixrow"><input id="fx${i}" value="${esc(f)}" aria-label="Düzeltme cümlesi"><button class="copy" data-i="${i}">Kopyala</button></div>`).join("");
 document.querySelectorAll("#fix .copy").forEach(b=>b.addEventListener("click",e=>{const inp=document.getElementById("fx"+b.dataset.i);copy(inp.value,e.currentTarget,inp)}));
-document.querySelectorAll("[data-ck]").forEach(box=>box.addEventListener("change",()=>{V[box.dataset.ck]=[...box.querySelectorAll("input:checked")].map(i=>i.value).join(", ");save();steps.forEach(fill);fitAll()}));
+document.querySelectorAll("[data-ck]").forEach(box=>box.addEventListener("change",()=>{V[box.dataset.ck]=[...box.querySelectorAll("input:checked")].map(i=>i.value).join(", ");save();ckCount();steps.forEach(fill);fitAll()}));
+ckCount();
 ["a"].forEach(pre=>document.getElementById(`all-${pre}-c`).addEventListener("click",e=>copy(document.getElementById(`all-${pre}-p`).value,e.currentTarget,document.getElementById(`all-${pre}-p`))));
 fitAll();addEventListener("resize",fitAll);
 }
