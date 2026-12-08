@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atölye Promptları</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a live workshop, read on a teacher's laptop
+   IDEA a printed worksheet: numbered steps, fill-in blanks, then the sentence to hand to Claude
+   PICTURE each step's live prompt box, assembled from the blanks as they are filled
+   COLOUR white ground, navy ink, one deep blue for actions, pale blue fields, green for copied
+   TYPE Onest for everything, JetBrains Mono for the prompt text
+   LAYOUT one centred column of step cards; on a phone the same, fields stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1018);--ink:light-dark(#141a2a,#e8ebf2);--mut:light-dark(#646c80,#9aa3b6);--line:light-dark(#e4e7ee,#232a3b);--card:light-dark(#f7f8fb,#141925);--acc:light-dark(#2c3fa8,#9fb0ff);--accBg:light-dark(#eef1ff,#1a2140);--field:light-dark(#ffffff,#0f131d);--ok:#1f9e66}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:28px max(5vw,16px,env(safe-area-inset-right,0px)) 64px max(5vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.lead{font-size:17px;color:var(--mut);max-width:62ch;margin:0 0 8px}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.how span{background:var(--accBg);color:var(--acc);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+h2{font-size:28px;letter-spacing:-.02em;margin:40px 0 4px;line-height:1.1}
+.sub{color:var(--mut);margin:0 0 16px}
+.step{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.num{flex:none;width:38px;height:38px;border-radius:12px;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:18px}
+.top h3{margin:0;font-size:20px;line-height:1.2}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));margin-bottom:12px}
+.fields .wide{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px Onest,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea.f{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.attach{background:var(--accBg);color:var(--acc);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px;font-weight:500}
+.hint{font-size:13px;color:var(--mut);font-weight:500}
+.pbox{position:relative}
+.pbox textarea{font:14.5px/1.6 "JetBrains Mono",ui-monospace,monospace;min-height:150px;resize:vertical;padding:14px 14px 14px;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.bar .lbl{font-size:13px;font-weight:700;color:var(--acc)}
+button{font:600 15px Onest,sans-serif;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;min-height:42px}
+.copy{background:var(--acc);color:var(--bg)}
+.copy.done{background:var(--ok);color:#fff}
+.reset{background:none;color:var(--acc);padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline}
+.dirty{font-size:13px;color:var(--mut)}
+.expect{margin-top:12px;font-size:15px;display:flex;gap:8px}
+.expect b{color:var(--ok);flex:none}
+ol.plain{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.grid2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));margin-top:12px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--field)}
+.mini b{display:block;margin-bottom:4px}
+.fix{display:grid;gap:10px}
+.fixrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.fixrow input{font:14.5px "JetBrains Mono",monospace;border:0;background:transparent;padding:4px 0}
+.fixrow button{flex:none;padding:7px 12px;min-height:36px;font-size:14px}
+footer{margin-top:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Sohbet Et, Üret</h1>
+  <p class="lead">Claude ile kendi öğretmen panelinizi ve ders oyununuzu adım adım kuracağız. Her adımda boşlukları doldurun, kutudaki metni kopyalayıp Claude'un mesaj kutusuna yapıştırın ama henüz göndermeyin. Bir sonraki adımın metnini hemen altına ekleyin; bölümün sonunda tek mesaj olarak gönderin.</p>
+  <div class="how"><span>1 · Boşlukları doldur</span><span>2 · İstersen metni değiştir</span><span>3 · Kopyala, alt alta yapıştır</span><span>4 · Bölüm sonunda tek seferde gönder</span></div>
+
+  <h2>Bölüm 1 · Öğretmen Paneli</h2>
+  <p class="sub">Dört adımı tek mesajda gönderip telefonunuzda kullanacağınız kişisel bir panel kuruyoruz.</p>
+  <div id="b1"></div>
+  <div id="all-a"></div>
+
+  <div class="step">
+    <div class="top"><div class="num">5</div><h3>Yayınla ve telefona ekle</h3></div>
+    <ol class="plain">
+      <li>Claude'un açtığı panelin sağ üstündeki <b>Yayınla</b> (Publish) düğmesine basın ve bağlantıyı kopyalayın.</li>
+      <li>Bağlantıyı kendinize gönderin ve telefonunuzun tarayıcısında açın.</li>
+    </ol>
+    <div class="grid2">
+      <div class="mini"><b>iPhone</b>Safari'de Paylaş düğmesi, sonra "Ana Ekrana Ekle".</div>
+      <div class="mini"><b>Android</b>Chrome'da sağ üstteki üç nokta, sonra "Ana ekrana ekle".</div>
+      <div class="mini"><b>Samsung</b>Samsung Internet'te menü, sonra "Sayfayı ekle" ve "Ana ekran".</div>
+    </div>
+    <div class="expect"><b>✓</b><span>Ana ekranınızda panelin simgesi var; dokununca paneliniz açılıyor.</span></div>
+  </div>
+
+  <h2>Bölüm 2 · Ders Oyunu</h2>
+  <p class="sub">Yeni bir sohbet açın. Üç adımı tek mesajda gönderip akıllı tahtada sınıfça oynanacak bir oyun yapıyoruz.</p>
+  <div id="b2"></div>
+  <div id="all-g"></div>
+
+  <h2>Bir şey ters giderse</h2>
+  <p class="sub">Bu cümleleri aynı sohbete yazın. İsterseniz önce kutuda düzenleyin.</p>
+  <div class="fix" id="fix"></div>
+
+  <footer>Claude'un yaptığı her içeriği, özellikle soruları ve cevapları, sınıfa götürmeden önce kontrol edin. Panele ve oyunlara öğrenci adı gibi kişisel bilgiler yazmayın; yayınlanan bağlantıyı alan herkes sayfayı görebilir.</footer>
+</div>
+
+<script>
+{
+const S={
+ renk:["yumuşak pastel renkler","bej ve sıcak kahve tonları","mavi ve beyaz, ferah","yeşil tonları, doğal","koyu tema, gece kullanımına uygun"],
+ tur:["Quiz (çoktan seçmeli)","Eşleştirme","Hafıza kartları","Doğru / Yanlış"]
+};
+const B1=[
+ {t:"Temel panel",f:[["okul","Okulunuzun adı","",""],["brans","Branşınız","","Örn. Müzik"],["renk","Renkler","sel:renk","Kutudan da yazabilirsiniz"]],
+  p:v=>`Bana kişisel bir "Öğretmen Paneli" hazırla. Tek sayfalık bir uygulama olsun ve önizlemesini burada görebileyim. Soru sormadan, aşağıdaki bilgilerle doğrudan oluştur.
+
+Üst kısım: Okulumun adı (${v.okul}), branşım (${v.brans}), bugünün günü, tarihi ve canlı saat.
+Tasarım: ${v.renk}, yuvarlak köşeler, sade ve modern; tamamen Türkçe; telefonda ve bilgisayarda rahat okunsun. İnternetten ek dosya gerektirmesin.`,
+  x:"Üstte okul adınız, branşınız, bugünün tarihi ve işleyen bir saat."},
+ {t:"Ders programı (dosya olarak)",f:[],
+  n:"Ders programınızı Claude'un mesaj kutusundaki ataç (+) düğmesiyle ekleyin: PDF, fotoğraf ya da ekran görüntüsü olabilir. Yazmanıza gerek yok; ders saatlerini de Claude programdan kendisi çıkarır.",
+  p:()=>`Ders programı: Haftalık ders programımı dosya olarak ekledim. Derslerimi ve ders saatlerini bu dosyadan sen çıkar. Bugünün dersleri; öğle arası ve okul çıkışı dahil, saatleriyle alt alta bir zaman çizelgesi olarak görünsün. Boş dersler soluk görünsün.`,
+  x:"Bugünün dersleri saatleriyle alt alta sıralanmış. Bir iki dersi kendi programınızla karşılaştırın."},
+ {t:"Şimdi kartı",f:[],
+  p:()=>`Şimdi kartı: En üstte koyu renkli büyük bir "Şimdi" kartı olsun. Şu an hangi dersteysem ya da teneffüsteysem onu, kalan dakikayı, bir ilerleme çubuğunu ve sıradaki dersi göstersin. Saate göre kendiliğinden güncellensin. Okul saatleri dışında ve hafta sonu bunu belirtsin.`,
+  x:"Koyu bir kartta şu anki ders ya da teneffüs, kalan dakika ve sıradaki ders."},
+ {t:"Nöbet, bülten ve sekmeler",f:[["nobet","Nöbetleriniz","ta","Örn. Salı - Koridor (7. sınıflar tarafı), teneffüslerde"],["bolum","Bültende sizi ilgilendiren bölüm","","Örn. Ortaokul (yoksa boş bırakın)"]],
+  n:"Bu haftanın bülten Word dosyasını bir kereliğine örnek olarak ekleyin. Claude bülteninizin yapısını buradan öğrenir; sonraki haftalarda bülteni Claude'a hiç girmeden panelin içinden yükleyeceksiniz.",
+  p:v=>`Nöbet: ${v.nobet}. Bugün nöbetim varsa dikkat çekici bir uyarı kartı çıksın.
+
+Bülten: Okulumuzun haftalık bülteninin bu haftaki Word dosyasını örnek olarak ekledim. Bülten sekmesinde bir "Bülten yükle" düğmesi olsun; her hafta e-postayla gelen aynı yapıdaki yeni Word (.docx) dosyasını buradan seçeceğim. Sayfa dosyayı tarayıcıda mammoth.js ile okusun, örnekteki yapıya göre (tablo, gün satırları, sütunlar) gün gün ayırsın ve bu cihazda kayıtlı tutsun; sayfayı kapatıp açınca kaybolmasın, yeni dosya eskisinin yerine geçsin. ${/^\[/.test(v.bolum)?"":`Bültende sadece "${v.bolum}" bölümünü göster. `}Bugünün tarihine denk gelen maddeler Bugün ekranındaki bülten kartında görünsün. Bu haftanın bülteni yüklenmemişse kartta "Bu haftanın bülteni henüz eklenmedi. Eklemek için dokun." yazsın ve dokununca Bülten sekmesi açılsın.
+
+Sekmeler: En altta Bugün, Hafta (haftalık programın tamamı tablo hâlinde) ve Bülten sekmeleri olsun.`,
+  x:"Nöbet günü uyarı kartı, \"Bülten yükle\" düğmesi ve en altta üç sekme. Bundan sonra her hafta Claude'a girmeden, bülteni doğrudan panelden yükleyeceksiniz."}
+];
+const B2=[
+ {t:"Oyunun ilk sürümü",f:[["brans","Branş","","Örn. Müzik"],["sinif","Sınıf seviyesi","","Örn. 6. sınıf"],["konu","Konu / kazanım","","Örn. Ritim kalıpları"],["tur","Oyun türü","sel:tur",""]],
+  p:v=>`Akıllı tahtada sınıfça oynanacak bir eğitsel oyun hazırla. Tek sayfalık bir uygulama olsun ve önizlemesini burada görebileyim. Soru sormadan, aşağıdaki bilgilerle doğrudan oluştur.
+
+Branş: ${v.brans}
+Sınıf seviyesi: ${v.sinif}
+Konu / kazanım: ${v.konu}
+Oyun türü: ${v.tur}
+Görünüm: Yazılar ve butonlar akıllı tahtada uzaktan okunacak kadar büyük olsun. Tüm metinler Türkçe olsun, içerik sınıf seviyesine uygun ve doğru olsun. İnternetten ek dosya gerektirmesin.`,
+  x:"Büyük yazılı, oynanabilir bir oyun."},
+ {t:"Takımlar ve heyecan",f:[],
+  p:()=>`Takımlar: Sınıf iki takıma ayrılsın; takım isimleri başta girilsin ve skor sürekli ekranda görünsün.
+Süre ve efektler: Her soruda süre sayacı olsun, istenirse kapatılabilsin. Doğru ve yanlış cevapta kısa ses ve görsel efekt olsun.`,
+  x:"Başta takım isimleri, ekranda skor ve süre sayacı; cevaplarda ses."},
+ {t:"Bitiş ve kontrol",f:[["soru","Soru sayısı","","Örn. 10"]],
+  p:v=>`Soru sayısı: ${v.soru}.
+Bitiş: Sonunda kazanan takım için kutlama ekranı ve "Tekrar Oyna" butonu olsun.
+Kontrol: Oyunu oluşturduktan sonra soruları ve doğru cevapları kısa bir liste hâlinde yaz.`,
+  x:"Kutlama ekranı ve sohbette soru-cevap listesi."}
+];
+const FIX=["Sayfa boş görünüyor ya da çalışmıyor. Hatayı bul ve düzelt.","Yazıları ve butonları daha da büyüt.","3. soruyu şununla değiştir: [yeni soru ve doğru cevap]","Renkleri şöyle değiştir: [renkler]"];
+
+let V={};
+try{V=JSON.parse(localStorage.getItem("atolye-v1")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("atolye-v1",JSON.stringify(V))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val=(k,ph)=>(V[k]&&V[k].trim())?V[k].trim():`[${ph}]`;
+
+function field(id,f){
+  const[k,lab,kind,hint,cls]=f,fid=`${id}-${k}`,cur=V[k]||"";
+  let ctl;
+  if(kind&&kind.startsWith("sel:")){const L=S[kind.slice(4)];if(!cur)V[k]=L[0];ctl=`<select id="${fid}" data-k="${k}">${L.map(o=>`<option${o===V[k]?" selected":""}>${esc(o)}</option>`).join("")}</select>`}
+  else if(kind==="ta")ctl=`<textarea class="f" id="${fid}" data-k="${k}" placeholder="${esc(hint)}">${esc(cur)}</textarea>`;
+  else ctl=`<input id="${fid}" data-k="${k}" value="${esc(cur)}" placeholder="${esc(hint||lab)}">`;
+  return `<label class="${cls||""}">${esc(lab)}${ctl}${kind&&kind.startsWith("sel:")&&hint?`<span class="hint">${esc(hint)}</span>`:""}</label>`;
+}
+const steps=[];
+function build(host,list,start,pre){
+  document.getElementById(host).innerHTML=list.map((s,i)=>{const id=`${pre}${i}`;return `<div class="step" id="${id}">
+    <div class="top"><div class="num">${start+i}</div><h3>${esc(s.t)}</h3></div>
+    ${s.f.length?`<div class="fields">${s.f.map(f=>field(id,f)).join("")}</div>`:""}
+    ${s.n?`<div class="attach"><b>Dosya ekleyin.</b> ${esc(s.n)}</div>`:""}
+    <div class="pbox"><div class="bar"><span class="lbl">Claude'a yapıştırılacak metin</span><span><span class="dirty" hidden>Metni elle değiştirdiniz. </span><button class="reset" hidden>Alanlardan yeniden oluştur</button> <button class="copy">Kopyala</button></span></div>
+    <textarea id="${id}-p" aria-label="Prompt metni"></textarea></div>
+    <div class="expect"><b>✓</b><span>${esc(s.x)}</span></div></div>`}).join("");
+  list.forEach((s,i)=>steps.push({id:`${pre}${i}`,s,dirty:false}));
+  document.getElementById("all-"+pre).innerHTML=`<div class="step all" style="border-color:var(--acc);background:var(--accBg)">
+    <div class="top"><div class="num">✓</div><h3>Hepsi tek mesajda</h3></div>
+    <p class="sub" style="margin:0 0 10px">Yukarıdaki kutuları tek tek yapıştırmak yerine hepsini buradan bir kerede de kopyalayabilirsiniz.${pre==="a"?" Göndermeden önce ders programı ve bu haftanın bülten dosyasını eklemeyi unutmayın.":""}</p>
+    <div class="pbox"><div class="bar"><span class="lbl">Bölümün tamamı</span><button class="copy" id="all-${pre}-c">Tümünü kopyala</button></div>
+    <textarea id="all-${pre}-p" aria-label="Bölümün tamamı" readonly></textarea></div></div>`;
+}
+function combine(){["a","g"].forEach(pre=>{document.getElementById(`all-${pre}-p`).value=steps.filter(st=>st.id[0]===pre).map(st=>document.getElementById(st.id+"-p").value.trim()).join("\n\n")})}
+build("b1",B1,1,"a");build("b2",B2,6,"g");
+save();
+
+const labelOf=(s,k)=>{const f=s.f.find(x=>x[0]===k);return f?f[1]:k};
+function fill(st){
+  if(st.dirty)return;
+  const v=new Proxy({},{get:(_,k)=>val(k,labelOf(st.s,k))});
+  document.getElementById(st.id+"-p").value=st.s.p(v);
+}
+function fitAll(){combine();[...steps.map(st=>st.id+"-p"),"all-a-p","all-g-p"].forEach(id=>{const t=document.getElementById(id);t.style.height="auto";t.style.height=Math.max(150,t.scrollHeight+4)+"px"})}
+steps.forEach(st=>{
+  const el=document.getElementById(st.id),ta=document.getElementById(st.id+"-p");
+  fill(st);
+  el.querySelectorAll("[data-k]").forEach(c=>c.addEventListener("input",()=>{V[c.dataset.k]=c.value;save();
+    document.querySelectorAll(`[data-k="${c.dataset.k}"]`).forEach(o=>{if(o!==c)o.value=c.value});
+    steps.forEach(fill);fitAll()}));
+  ta.addEventListener("input",()=>{st.dirty=true;el.querySelector(".dirty").hidden=false;el.querySelector(".reset").hidden=false;combine()});
+  el.querySelector(".reset").addEventListener("click",()=>{st.dirty=false;el.querySelector(".dirty").hidden=true;el.querySelector(".reset").hidden=true;fill(st);fitAll()});
+  el.querySelector(".copy").addEventListener("click",e=>copy(ta.value,e.currentTarget,ta));
+});
+async function copy(text,btn,src){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
+  if(!ok&&src){try{src.focus();src.select();ok=document.execCommand("copy")}catch(e){}}
+  const old=btn.textContent;
+  btn.textContent=ok?"Kopyalandı ✓":"Seçildi, Ctrl+C ile kopyalayın";btn.classList.toggle("done",ok);
+  setTimeout(()=>{btn.textContent=old;btn.classList.remove("done")},2200);
+}
+document.getElementById("fix").innerHTML=FIX.map((f,i)=>`<div class="fixrow"><input id="fx${i}" value="${esc(f)}" aria-label="Düzeltme cümlesi"><button class="copy" data-i="${i}">Kopyala</button></div>`).join("");
+document.querySelectorAll("#fix .copy").forEach(b=>b.addEventListener("click",e=>{const inp=document.getElementById("fx"+b.dataset.i);copy(inp.value,e.currentTarget,inp)}));
+["a","g"].forEach(pre=>document.getElementById(`all-${pre}-c`).addEventListener("click",e=>copy(document.getElementById(`all-${pre}-p`).value,e.currentTarget,document.getElementById(`all-${pre}-p`))));
+fitAll();addEventListener("resize",fitAll);
+}
+</script>
+
+</body>
+</html>
