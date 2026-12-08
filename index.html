@@ -73,9 +73,12 @@ footer{margin-top:40px;color:var(--mut);font-size:14px;border-top:1px solid var(
   <div id="all-a"></div>
 
   <div class="step">
-    <div class="top"><div class="num">5</div><h3>Yayınla ve telefona ekle</h3></div>
+    <div class="top"><div class="num">5</div><h3>Telefona taşı ve ana ekrana ekle</h3></div>
     <ol class="plain">
-      <li>Claude'un açtığı panelin sağ üstündeki <b>Yayınla</b> (Publish) düğmesine basın ve bağlantıyı kopyalayın.</li>
+      <li>Claude'da panelin sağ üstündeki <b>Dışa aktar</b> ile HTML dosyasını indirin.</li>
+      <li>İnen dosyanın adını <b>index.html</b> yapın.</li>
+      <li><b>app.netlify.com/drop</b> sayfasını açın, ücretsiz hesapla (Google ile de olur) giriş yapın ve dosyayı kutuya sürükleyin.</li>
+      <li>Kimlerin görebileceği sorulursa <b>Public</b> seçin. Sonu <b>.netlify.app</b> ile biten bağlantıyı kopyalayın.</li>
       <li>Bağlantıyı kendinize gönderin ve telefonunuzun tarayıcısında açın.</li>
     </ol>
     <div class="grid2">
@@ -84,12 +87,26 @@ footer{margin-top:40px;color:var(--mut);font-size:14px;border-top:1px solid var(
       <div class="mini"><b>Samsung</b>Samsung Internet'te menü, sonra "Sayfayı ekle" ve "Ana ekran".</div>
     </div>
     <div class="expect"><b>✓</b><span>Ana ekranınızda panelin simgesi var; dokununca paneliniz açılıyor.</span></div>
+    <div class="grid2">
+      <div class="mini"><b>Bülteni telefonda yüklerken</b>iPhone'da e-postadaki Word ekine dokunun, Paylaş ve "Dosyalar'a Kaydet" deyin; sonra panelde "Bülten yükle" ile seçin. Bülten yalnızca telefonunuzda saklanır.</div>
+      <div class="mini"><b>Paneli sonradan değiştirirseniz</b>Yeni dosyayı Netlify'da aynı sitenin "Deploys" sayfasına sürükleyin; bağlantınız değişmez.</div>
+    </div>
   </div>
 
   <h2>Bölüm 2 · Ders Oyunu</h2>
   <p class="sub">Yeni bir sohbet açın. Üç adımı tek mesajda gönderip akıllı tahtada sınıfça oynanacak bir oyun yapıyoruz.</p>
   <div id="b2"></div>
   <div id="all-g"></div>
+
+  <div class="step">
+    <div class="top"><div class="num">9</div><h3>Akıllı tahtada aç</h3></div>
+    <ol class="plain">
+      <li>Claude'da oyunun sağ üstündeki <b>Dışa aktar</b> ile HTML dosyasını indirin.</li>
+      <li>Dosyayı e-postayla ya da USB bellekle akıllı tahtanın bilgisayarına aktarın.</li>
+      <li>Dosyaya çift tıklayın; oyun tarayıcıda açılır. Tam ekran için F11.</li>
+    </ol>
+    <div class="expect"><b>✓</b><span>Oyun akıllı tahtada açık; takım isimlerini girip başlayabilirsiniz.</span></div>
+  </div>
 
   <h2>Bir şey ters giderse</h2>
   <p class="sub">Bu cümleleri aynı sohbete yazın. İsterseniz önce kutuda düzenleyin.</p>
@@ -147,7 +164,7 @@ Bitiş: Sonunda kazanan takım için kutlama ekranı ve "Tekrar Oyna" butonu ols
 Kontrol: Oyunu oluşturduktan sonra soruları ve doğru cevapları kısa bir liste hâlinde yaz.`,
   x:"Kutlama ekranı ve sohbette soru-cevap listesi."}
 ];
-const FIX=["Sayfa boş görünüyor ya da çalışmıyor. Hatayı bul ve düzelt.","Yazıları ve butonları daha da büyüt.","3. soruyu şununla değiştir: [yeni soru ve doğru cevap]","Renkleri şöyle değiştir: [renkler]"];
+const FIX=["Cevabın yarıda kaldı. Kaldığın yerden devam et.","Sayfa boş görünüyor ya da çalışmıyor. Hatayı bul ve düzelt.","Yazıları ve butonları daha da büyüt.","3. soruyu şununla değiştir: [yeni soru ve doğru cevap]","Renkleri şöyle değiştir: [renkler]"];
 
 let V={};
 try{V=JSON.parse(localStorage.getItem("atolye-v1")||"{}")}catch(e){}
