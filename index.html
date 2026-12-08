@@ -36,6 +36,11 @@ input,select,textarea{font:16px Onest,sans-serif;color:var(--ink);background:var
 textarea.f{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
 .attach{background:var(--accBg);color:var(--acc);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px;font-weight:500}
+.fieldbox{display:grid;gap:8px;font-size:14px;font-weight:600}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.ck{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 0;background:var(--field);cursor:pointer;font-size:17px;font-weight:700}
+.ck input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.ck:has(input:checked){background:var(--accBg);border-color:var(--acc);color:var(--acc)}
 .hint{font-size:13px;color:var(--mut);font-weight:500}
 .pbox{position:relative}
 .pbox textarea{font:14.5px/1.6 "JetBrains Mono",ui-monospace,monospace;min-height:150px;resize:vertical;padding:14px 14px 14px;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
@@ -95,12 +100,11 @@ footer{margin-top:40px;color:var(--mut);font-size:14px;border-top:1px solid var(
   </div>
 
   <h2>Bölüm 2 · Ders Oyunu</h2>
-  <p class="sub">Yeni bir sohbet açın. Üç adımı tek mesajda gönderip akıllı tahtada sınıfça oynanacak bir oyun yapıyoruz.</p>
+  <p class="sub">Yeni bir sohbet açın. İki mesajda ilerliyoruz: önce Claude soru önerir, sonra sizin seçtiğiniz sorularla oyunu kurar.</p>
   <div id="b2"></div>
-  <div id="all-g"></div>
 
   <div class="step">
-    <div class="top"><div class="num">9</div><h3>Akıllı tahtada aç</h3></div>
+    <div class="top"><div class="num">8</div><h3>Akıllı tahtada aç</h3></div>
     <ol class="plain">
       <li>Claude'da oyunun sağ üstündeki <b>Dışa aktar</b> ile HTML dosyasını indirin.</li>
       <li>Dosyayı e-postayla ya da USB bellekle akıllı tahtanın bilgisayarına aktarın.</li>
@@ -146,24 +150,28 @@ Sekmeler: En altta Bugün, Hafta (haftalık programın tamamı tablo hâlinde) v
   x:"Nöbet günü uyarı kartı, \"Bülten yükle\" düğmesi ve en altta üç sekme. Bundan sonra her hafta Claude'a girmeden, bülteni doğrudan panelden yükleyeceksiniz."}
 ];
 const B2=[
- {t:"Oyunun ilk sürümü",f:[["brans","Branş","","Örn. Müzik"],["sinif","Sınıf seviyesi","","Örn. 6. sınıf"],["konu","Konu / kazanım","","Örn. Ritim kalıpları"],["tur","Oyun türü","sel:tur",""]],
-  p:v=>`Akıllı tahtada sınıfça oynanacak bir eğitsel oyun hazırla. Tek sayfalık bir uygulama olsun ve önizlemesini burada görebileyim. Soru sormadan, aşağıdaki bilgilerle doğrudan oluştur.
+ {t:"Soru önerileri",f:[["brans","Branş","","Örn. Müzik"],["sinif","Sınıf seviyesi","","Örn. 6. sınıf"],["konu","Konu / kazanım","","Örn. Ritim kalıpları"],["tur","Oyun türü","sel:tur",""]],
+  p:v=>`Akıllı tahtada sınıfça oynanacak bir eğitsel oyun hazırlayacağız ama oyunu henüz yapma. Önce aşağıdaki bilgilere göre 15 soru önerisi hazırla. Soru sormadan doğrudan listele.
 
 Branş: ${v.brans}
 Sınıf seviyesi: ${v.sinif}
 Konu / kazanım: ${v.konu}
 Oyun türü: ${v.tur}
-Görünüm: Yazılar ve butonlar akıllı tahtada uzaktan okunacak kadar büyük olsun. Tüm metinler Türkçe olsun, içerik sınıf seviyesine uygun ve doğru olsun. İnternetten ek dosya gerektirmesin.`,
-  x:"Büyük yazılı, oynanabilir bir oyun."},
- {t:"Takımlar ve heyecan",f:[],
-  p:()=>`Takımlar: Sınıf iki takıma ayrılsın; takım isimleri başta girilsin ve skor sürekli ekranda görünsün.
-Süre ve efektler: Her soruda süre sayacı olsun, istenirse kapatılabilsin. Doğru ve yanlış cevapta kısa ses ve görsel efekt olsun.`,
-  x:"Başta takım isimleri, ekranda skor ve süre sayacı; cevaplarda ses."},
- {t:"Bitiş ve kontrol",f:[["soru","Soru sayısı","","Örn. 10"]],
-  p:v=>`Soru sayısı: ${v.soru}.
-Bitiş: Sonunda kazanan takım için kutlama ekranı ve "Tekrar Oyna" butonu olsun.
-Kontrol: Oyunu oluşturduktan sonra soruları ve doğru cevapları kısa bir liste hâlinde yaz.`,
-  x:"Kutlama ekranı ve sohbette soru-cevap listesi."}
+
+Her soruyu numaralandır, altına doğru cevabını yaz. Sorular sınıf seviyesine uygun, doğru ve birbirinden farklı olsun.`,
+  x:"Bu mesajı hemen gönderin. Claude numaralı 15 soru önerisini doğru cevaplarıyla listeler; listeyi okuyun."},
+ {t:"Soruları seçin, oyunu kurun",f:[["secim","Kullanmak istediğiniz soruları işaretleyin","checks","","wide"],["kendi","Kendi sorularınız (isteğe bağlı)","ta","Örn. Hangi ritim kalıbı üç hecelidir? Cevap: Ankara","wide"]],
+  p:v=>`Listeden şu numaralı soruları kullan: ${v.secim}.${/^\[/.test(v.kendi)?"":`
+Şu soruları da ekle:
+${v.kendi}`}
+
+Bu sorularla oyunu hazırla. Tek sayfalık bir uygulama olsun ve önizlemesini burada görebileyim. Soru sormadan doğrudan oluştur.
+
+Takımlar: Sınıf iki takıma ayrılsın; takım isimleri başta girilsin ve skor sürekli ekranda görünsün.
+Süre ve efektler: Her soruda süre sayacı olsun, istenirse kapatılabilsin. Doğru ve yanlış cevapta kısa ses ve görsel efekt olsun.
+Görünüm: Yazılar ve butonlar akıllı tahtada uzaktan okunacak kadar büyük olsun. Tüm metinler Türkçe olsun. İnternetten ek dosya gerektirmesin.
+Bitiş: Sonunda kazanan takım için kutlama ekranı ve "Tekrar Oyna" butonu olsun.`,
+  x:"Seçtiğiniz sorularla oynanabilir oyun: takım isimleri, skor, süre sayacı ve kutlama ekranı."}
 ];
 const FIX=["Cevabın yarıda kaldı. Kaldığın yerden devam et.","Sayfa boş görünüyor ya da çalışmıyor. Hatayı bul ve düzelt.","Yazıları ve butonları daha da büyüt.","3. soruyu şununla değiştir: [yeni soru ve doğru cevap]","Renkleri şöyle değiştir: [renkler]"];
 
@@ -177,6 +185,8 @@ function field(id,f){
   const[k,lab,kind,hint,cls]=f,fid=`${id}-${k}`,cur=V[k]||"";
   let ctl;
   if(kind&&kind.startsWith("sel:")){const L=S[kind.slice(4)];if(!cur)V[k]=L[0];ctl=`<select id="${fid}" data-k="${k}">${L.map(o=>`<option${o===V[k]?" selected":""}>${esc(o)}</option>`).join("")}</select>`}
+  else if(kind==="checks"){const sel=(V[k]||"").split(",").map(s=>s.trim()).filter(Boolean);
+    return `<div class="fieldbox ${cls||""}"><span>${esc(lab)}</span><div class="checks" data-ck="${k}">${Array.from({length:15},(_,i)=>i+1).map(n=>`<label class="ck"><input type="checkbox" value="${n}"${sel.includes(String(n))?" checked":""}><span>${n}</span></label>`).join("")}</div><span class="hint">Claude’un listesindeki numaralara göre işaretleyin.</span></div>`}
   else if(kind==="ta")ctl=`<textarea class="f" id="${fid}" data-k="${k}" placeholder="${esc(hint)}">${esc(cur)}</textarea>`;
   else ctl=`<input id="${fid}" data-k="${k}" value="${esc(cur)}" placeholder="${esc(hint||lab)}">`;
   return `<label class="${cls||""}">${esc(lab)}${ctl}${kind&&kind.startsWith("sel:")&&hint?`<span class="hint">${esc(hint)}</span>`:""}</label>`;
@@ -191,13 +201,14 @@ function build(host,list,start,pre){
     <textarea id="${id}-p" aria-label="Prompt metni"></textarea></div>
     <div class="expect"><b>✓</b><span>${esc(s.x)}</span></div></div>`}).join("");
   list.forEach((s,i)=>steps.push({id:`${pre}${i}`,s,dirty:false}));
+  if(pre!=="a")return;
   document.getElementById("all-"+pre).innerHTML=`<div class="step all" style="border-color:var(--acc);background:var(--accBg)">
     <div class="top"><div class="num">✓</div><h3>Hepsi tek mesajda</h3></div>
     <p class="sub" style="margin:0 0 10px">Yukarıdaki kutuları tek tek yapıştırmak yerine hepsini buradan bir kerede de kopyalayabilirsiniz.${pre==="a"?" Göndermeden önce ders programı ve bu haftanın bülten dosyasını eklemeyi unutmayın.":""}</p>
     <div class="pbox"><div class="bar"><span class="lbl">Bölümün tamamı</span><button class="copy" id="all-${pre}-c">Tümünü kopyala</button></div>
     <textarea id="all-${pre}-p" aria-label="Bölümün tamamı" readonly></textarea></div></div>`;
 }
-function combine(){["a","g"].forEach(pre=>{document.getElementById(`all-${pre}-p`).value=steps.filter(st=>st.id[0]===pre).map(st=>document.getElementById(st.id+"-p").value.trim()).join("\n\n")})}
+function combine(){["a"].forEach(pre=>{document.getElementById(`all-${pre}-p`).value=steps.filter(st=>st.id[0]===pre).map(st=>document.getElementById(st.id+"-p").value.trim()).join("\n\n")})}
 build("b1",B1,1,"a");build("b2",B2,6,"g");
 save();
 
@@ -207,7 +218,7 @@ function fill(st){
   const v=new Proxy({},{get:(_,k)=>val(k,labelOf(st.s,k))});
   document.getElementById(st.id+"-p").value=st.s.p(v);
 }
-function fitAll(){combine();[...steps.map(st=>st.id+"-p"),"all-a-p","all-g-p"].forEach(id=>{const t=document.getElementById(id);t.style.height="auto";t.style.height=Math.max(150,t.scrollHeight+4)+"px"})}
+function fitAll(){combine();[...steps.map(st=>st.id+"-p"),"all-a-p"].forEach(id=>{const t=document.getElementById(id);t.style.height="auto";t.style.height=Math.max(150,t.scrollHeight+4)+"px"})}
 steps.forEach(st=>{
   const el=document.getElementById(st.id),ta=document.getElementById(st.id+"-p");
   fill(st);
@@ -228,7 +239,8 @@ async function copy(text,btn,src){
 }
 document.getElementById("fix").innerHTML=FIX.map((f,i)=>`<div class="fixrow"><input id="fx${i}" value="${esc(f)}" aria-label="Düzeltme cümlesi"><button class="copy" data-i="${i}">Kopyala</button></div>`).join("");
 document.querySelectorAll("#fix .copy").forEach(b=>b.addEventListener("click",e=>{const inp=document.getElementById("fx"+b.dataset.i);copy(inp.value,e.currentTarget,inp)}));
-["a","g"].forEach(pre=>document.getElementById(`all-${pre}-c`).addEventListener("click",e=>copy(document.getElementById(`all-${pre}-p`).value,e.currentTarget,document.getElementById(`all-${pre}-p`))));
+document.querySelectorAll("[data-ck]").forEach(box=>box.addEventListener("change",()=>{V[box.dataset.ck]=[...box.querySelectorAll("input:checked")].map(i=>i.value).join(", ");save();steps.forEach(fill);fitAll()}));
+["a"].forEach(pre=>document.getElementById(`all-${pre}-c`).addEventListener("click",e=>copy(document.getElementById(`all-${pre}-p`).value,e.currentTarget,document.getElementById(`all-${pre}-p`))));
 fitAll();addEventListener("resize",fitAll);
 }
 </script>
